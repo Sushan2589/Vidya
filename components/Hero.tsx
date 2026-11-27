@@ -204,10 +204,19 @@ export function Hero({ initialStats }: { initialStats?: HeroStats } = {}) {
   );
 
   React.useEffect(() => {
+    if (initialStats) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setStats(initialStats);
+    }
+  }, [initialStats]);
+
+  React.useEffect(() => {
     let ignore = false;
     async function loadStats() {
       try {
-        const res = await fetch("/api/stats");
+        const res = await fetch(`/api/stats?t=${Date.now()}`, {
+          cache: "no-store",
+        });
         if (res.ok) {
           const data = await res.json();
           if (!ignore && data && typeof data.studentsGuided === "number") {

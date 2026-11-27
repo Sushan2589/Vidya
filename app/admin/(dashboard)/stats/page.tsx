@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { CheckCircle2, AlertCircle, RefreshCw, Eye } from "lucide-react";
 
 interface StatsForm {
@@ -15,7 +16,14 @@ const DEFAULT_FORM: StatsForm = {
   volunteers: 120,
 };
 
+const cleanNumber = (val: string | number): number => {
+  if (typeof val === "number") return isNaN(val) ? 0 : Math.max(0, Math.floor(val));
+  const cleaned = String(val).replace(/[^0-9]/g, "");
+  return cleaned === "" ? 0 : Math.max(0, parseInt(cleaned, 10));
+};
+
 export default function SiteStatsAdminPage() {
+  const router = useRouter();
   const [form, setForm] = useState<StatsForm>(DEFAULT_FORM);
   const [initialData, setInitialData] = useState<StatsForm>(DEFAULT_FORM);
   const [loading, setLoading] = useState(true);
@@ -27,7 +35,9 @@ export default function SiteStatsAdminPage() {
     try {
       setLoading(true);
       setError(null);
-      const res = await fetch("/api/admin/stats");
+      const res = await fetch(`/api/admin/stats?t=${Date.now()}`, {
+        cache: "no-store",
+      });
       if (res.ok) {
         const data = await res.json();
         const loaded: StatsForm = {
@@ -59,21 +69,20 @@ export default function SiteStatsAdminPage() {
     setSuccess(null);
 
     const payload = {
-      studentsGuided: Number(form.studentsGuided),
-      provincesReached: Number(form.provincesReached),
-      volunteers: Number(form.volunteers),
+      studentsGuided: cleanNumber(form.studentsGuided),
+      provincesReached: cleanNumber(form.provincesReached),
+      volunteers: cleanNumber(form.volunteers),
     };
 
     if (
       isNaN(payload.studentsGuided) ||
       payload.studentsGuided < 0 ||
       isNaN(payload.provincesReached) ||
-      payload.provincesReached < 1 ||
-      payload.provincesReached > 7 ||
+      payload.provincesReached < 0 ||
       isNaN(payload.volunteers) ||
       payload.volunteers < 0
     ) {
-      setError("Please check the numbers: Provinces must be 1-7, and values cannot be negative.");
+      setError("Please check the numbers: values cannot be negative.");
       setSaving(false);
       return;
     }
@@ -92,6 +101,8 @@ export default function SiteStatsAdminPage() {
       } else {
         setSuccess("Hero statistics have been successfully updated!");
         setInitialData(payload);
+        setForm(payload);
+        router.refresh();
         setTimeout(() => setSuccess(null), 5000);
       }
     } catch {
@@ -107,9 +118,9 @@ export default function SiteStatsAdminPage() {
     setSuccess(null);
   }
 
-  const studentsNum = Number(form.studentsGuided) || 0;
-  const provincesNum = Number(form.provincesReached) || 0;
-  const volunteersNum = Number(form.volunteers) || 0;
+  const studentsNum = cleanNumber(form.studentsGuided);
+  const provincesNum = cleanNumber(form.provincesReached);
+  const volunteersNum = cleanNumber(form.volunteers);
 
   return (
     <div className="max-w-4xl">
@@ -212,9 +223,8 @@ export default function SiteStatsAdminPage() {
             </label>
             <input
               id="studentsGuided"
-              type="number"
-              min="0"
-              step="1"
+              type="text"
+              inputMode="numeric"
               required
               value={form.studentsGuided}
               onChange={(e) =>
@@ -238,10 +248,8 @@ export default function SiteStatsAdminPage() {
             </label>
             <input
               id="provincesReached"
-              type="number"
-              min="1"
-              max="7"
-              step="1"
+              type="text"
+              inputMode="numeric"
               required
               value={form.provincesReached}
               onChange={(e) =>
@@ -251,7 +259,7 @@ export default function SiteStatsAdminPage() {
               placeholder="6"
             />
             <p className="mt-1.5 text-[11px] text-[#16324F]/50">
-              Total provinces in Nepal (1 to 7)
+              Total provinces reached (e.g. 6 or 7)
             </p>
           </div>
 
@@ -265,9 +273,8 @@ export default function SiteStatsAdminPage() {
             </label>
             <input
               id="volunteers"
-              type="number"
-              min="0"
-              step="1"
+              type="text"
+              inputMode="numeric"
               required
               value={form.volunteers}
               onChange={(e) => setForm({ ...form, volunteers: e.target.value })}
@@ -308,4 +315,3 @@ export default function SiteStatsAdminPage() {
     </div>
   );
 }
-

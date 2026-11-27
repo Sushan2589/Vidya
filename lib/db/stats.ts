@@ -1,4 +1,4 @@
-import db from "./index";
+import db from "@/lib/db";
 
 export interface SiteStats {
   studentsGuided: number;
@@ -13,6 +13,12 @@ export const DEFAULT_SITE_STATS: SiteStats = {
   volunteers: 120,
 };
 
+type DbRow = Record<string, unknown> | unknown[];
+
+function toValues(row: DbRow): unknown[] {
+  return Array.isArray(row) ? row : Object.values(row);
+}
+
 export async function getSiteStats(): Promise<SiteStats> {
   try {
     const result = await db.execute(
@@ -23,19 +29,21 @@ export async function getSiteStats(): Promise<SiteStats> {
       return DEFAULT_SITE_STATS;
     }
 
-    type DbRow = Record<string, unknown> & Record<number, unknown>;
-    const row = result.rows[0] as DbRow;
+    const row = result.rows[0];
+    const v = toValues(row);
+    const r = typeof row === "object" && row !== null ? (row as Record<string, unknown>) : {};
+
     return {
       studentsGuided: Number(
-        row.students_guided ?? row[0] ?? DEFAULT_SITE_STATS.studentsGuided
+        r.students_guided ?? v[0] ?? DEFAULT_SITE_STATS.studentsGuided
       ),
       provincesReached: Number(
-        row.provinces_reached ?? row[1] ?? DEFAULT_SITE_STATS.provincesReached
+        r.provinces_reached ?? v[1] ?? DEFAULT_SITE_STATS.provincesReached
       ),
       volunteers: Number(
-        row.volunteers ?? row[2] ?? DEFAULT_SITE_STATS.volunteers
+        r.volunteers ?? v[2] ?? DEFAULT_SITE_STATS.volunteers
       ),
-      updatedAt: Number(row.updated_at ?? row[3] ?? 0),
+      updatedAt: Number(r.updated_at ?? v[3] ?? 0),
     };
   } catch (error) {
     console.error("Error reading site_stats:", error);
@@ -64,4 +72,3 @@ export async function updateSiteStats(stats: {
     updatedAt: now,
   };
 }
-
