@@ -21,4 +21,11 @@ export const partners: Partner[] = [
     logo: "/assests/partners/aion.png",
     alt: "AI Olympiad of Nepal (AION)",
   },
+  {
+    name: "Himalayan Linguistics Olympiad",
+    subtitle: "HLON (Nepal)",
+    href: "http://hlon.org/",
+    logo: "/assests/partners/hlon.png",
+    alt: "Himalayan Linguistics Olympiad (HLON Nepal)",
+  },
 ];

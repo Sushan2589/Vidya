@@ -21,7 +21,7 @@ export default async function Home() {
             OUR PARTNERS
           </p>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {partners.map((partner) => (
               <a
                 key={partner.name}
@@ -31,13 +31,13 @@ export default async function Home() {
                 className="group inline-flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[#16324F]/10 bg-[#16324F]/3 px-4 py-3 text-sm font-medium text-[#16324F] transition-all hover:border-[#C9A227]/50 hover:bg-[#C9A227]/10"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="relative flex h-11 w-16 shrink-0 items-center justify-center rounded-lg bg-white p-1.5 border border-[#16324F]/10 shadow-xs">
+                  <div className="relative flex h-11 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-1 border border-[#16324F]/10 shadow-xs">
                     <Image
                       src={partner.logo}
                       alt={partner.alt}
                       width={64}
                       height={40}
-                      className="max-h-full max-w-full object-contain"
+                      className="max-h-full max-w-full rounded-md object-contain"
                     />
                   </div>
                   <div className="min-w-0">
