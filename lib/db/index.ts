@@ -321,6 +321,79 @@ async function migrateNoticesTable() {
   }
 }
 
+export async function migrateSiteStatsTable() {
+  try {
+    const result = await db.execute("PRAGMA table_info(site_stats)");
+    const rows = (result.rows ?? []) as Array<Record<string, unknown> | unknown[]>;
+    const existingCols = new Set<string>(
+      rows.map((r) => {
+        if (Array.isArray(r)) return String(r[1] ?? "");
+        return String(r.name ?? (r as Record<string, unknown>)["1"] ?? "");
+      })
+    );
+
+    // If table doesn't exist, create it cleanly
+    if (existingCols.size === 0) {
+      await db.execute(`
+        CREATE TABLE IF NOT EXISTS site_stats (
+          id INTEGER PRIMARY KEY,
+          students_guided INTEGER NOT NULL DEFAULT 11500,
+          provinces_reached INTEGER NOT NULL DEFAULT 6,
+          volunteers INTEGER NOT NULL DEFAULT 120,
+          updated_at INTEGER NOT NULL DEFAULT 0
+        )
+      `);
+      await db.execute({
+        sql: "INSERT OR IGNORE INTO site_stats (id, students_guided, provinces_reached, volunteers, updated_at) VALUES (1, 11500, 6, 120, ?)",
+        args: [Date.now()],
+      });
+      return;
+    }
+
+    // If table has the legacy key-value schema (missing 'students_guided' column)
+    if (!existingCols.has("students_guided")) {
+      await db.execute("DROP TABLE site_stats");
+      await db.execute(`
+        CREATE TABLE site_stats (
+          id INTEGER PRIMARY KEY,
+          students_guided INTEGER NOT NULL DEFAULT 11500,
+          provinces_reached INTEGER NOT NULL DEFAULT 6,
+          volunteers INTEGER NOT NULL DEFAULT 120,
+          updated_at INTEGER NOT NULL DEFAULT 0
+        )
+      `);
+      await db.execute({
+        sql: "INSERT INTO site_stats (id, students_guided, provinces_reached, volunteers, updated_at) VALUES (1, 11500, 6, 120, ?)",
+        args: [Date.now()],
+      });
+      return;
+    }
+
+    // Ensure all required columns exist
+    if (!existingCols.has("provinces_reached")) {
+      await db.execute("ALTER TABLE site_stats ADD COLUMN provinces_reached INTEGER NOT NULL DEFAULT 6");
+    }
+    if (!existingCols.has("volunteers")) {
+      await db.execute("ALTER TABLE site_stats ADD COLUMN volunteers INTEGER NOT NULL DEFAULT 120");
+    }
+    if (!existingCols.has("updated_at")) {
+      await db.execute("ALTER TABLE site_stats ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0");
+    }
+
+    // Ensure initial row with id = 1 exists
+    const rowCheck = await db.execute("SELECT COUNT(*) AS count FROM site_stats WHERE id = 1");
+    const count = Number(rowCheck.rows[0]?.count ?? (rowCheck.rows[0] as unknown[])?.[0] ?? 0);
+    if (count === 0) {
+      await db.execute({
+        sql: "INSERT OR IGNORE INTO site_stats (id, students_guided, provinces_reached, volunteers, updated_at) VALUES (1, 11500, 6, 120, ?)",
+        args: [Date.now()],
+      });
+    }
+  } catch (err) {
+    console.error("migrateSiteStatsTable error:", err);
+  }
+}
+
 /**
  * Initialize schema before the database client is exported.
  *
@@ -331,6 +404,7 @@ await initializeDatabase();
 await migrateEventsTable();
 await migrateTimelineTable();
 await migrateNoticesTable();
+await migrateSiteStatsTable();
 
 export { db };
 export default db;

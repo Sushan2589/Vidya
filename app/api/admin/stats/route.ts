@@ -51,10 +51,11 @@ async function handleUpdate(req: NextRequest) {
       { success: true, stats: updated },
       { headers: NO_CACHE_HEADERS }
     );
-  } catch (error) {
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Failed to update stats";
     console.error("Update /api/admin/stats error:", error);
     return NextResponse.json(
-      { error: "Failed to update stats" },
+      { error: message || "Failed to update stats" },
       { status: 500, headers: NO_CACHE_HEADERS }
     );
   }
