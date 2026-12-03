@@ -21,7 +21,7 @@ export default async function Home() {
             OUR PARTNERS
           </p>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             {partners.map((partner) => (
               <a
                 key={partner.name}
