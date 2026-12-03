@@ -6,12 +6,14 @@ import { CheckCircle2, AlertCircle, RefreshCw, Eye } from "lucide-react";
 
 interface StatsForm {
   studentsGuided: number | string;
+  totalWorkshops: number | string;
   provincesReached: number | string;
   volunteers: number | string;
 }
 
 const DEFAULT_FORM: StatsForm = {
   studentsGuided: 11500,
+  totalWorkshops: 132,
   provincesReached: 6,
   volunteers: 120,
 };
@@ -42,6 +44,7 @@ export default function SiteStatsAdminPage() {
         const data = await res.json();
         const loaded: StatsForm = {
           studentsGuided: data.studentsGuided ?? 11500,
+          totalWorkshops: data.totalWorkshops ?? 132,
           provincesReached: data.provincesReached ?? 6,
           volunteers: data.volunteers ?? 120,
         };
@@ -70,6 +73,7 @@ export default function SiteStatsAdminPage() {
 
     const payload = {
       studentsGuided: cleanNumber(form.studentsGuided),
+      totalWorkshops: cleanNumber(form.totalWorkshops),
       provincesReached: cleanNumber(form.provincesReached),
       volunteers: cleanNumber(form.volunteers),
     };
@@ -77,6 +81,8 @@ export default function SiteStatsAdminPage() {
     if (
       isNaN(payload.studentsGuided) ||
       payload.studentsGuided < 0 ||
+      isNaN(payload.totalWorkshops) ||
+      payload.totalWorkshops < 0 ||
       isNaN(payload.provincesReached) ||
       payload.provincesReached < 0 ||
       isNaN(payload.volunteers) ||
@@ -119,6 +125,7 @@ export default function SiteStatsAdminPage() {
   }
 
   const studentsNum = cleanNumber(form.studentsGuided);
+  const workshopsNum = cleanNumber(form.totalWorkshops);
   const provincesNum = cleanNumber(form.provincesReached);
   const volunteersNum = cleanNumber(form.volunteers);
 
@@ -166,7 +173,7 @@ export default function SiteStatsAdminPage() {
         </div>
 
         <div className="rounded-xl border border-[#16324F]/10 bg-[#F3F1EA] py-8 px-4">
-          <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-3 sm:gap-y-0">
+          <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-4 sm:gap-y-0">
             {/* Students Guided */}
             <div className="flex flex-col items-center px-4 sm:border-r sm:border-[#16324F]/10">
               <div className="font-serif text-3xl font-medium tracking-tight text-[#16324F] sm:text-4xl">
@@ -174,6 +181,16 @@ export default function SiteStatsAdminPage() {
               </div>
               <p className="mt-2 text-[10px] font-medium uppercase tracking-[0.2em] text-[#16324F]/50 sm:text-[11px]">
                 Students Guided
+              </p>
+            </div>
+
+            {/* Total Workshops */}
+            <div className="flex flex-col items-center px-4 sm:border-r sm:border-[#16324F]/10">
+              <div className="font-serif text-3xl font-medium tracking-tight text-[#16324F] sm:text-4xl">
+                {workshopsNum.toLocaleString()}
+              </div>
+              <p className="mt-2 text-[10px] font-medium uppercase tracking-[0.2em] text-[#16324F]/50 sm:text-[11px]">
+                Total Workshops
               </p>
             </div>
 
@@ -212,7 +229,7 @@ export default function SiteStatsAdminPage() {
           Enter integer values for each metric. The &apos;+&apos; suffix is added automatically where appropriate.
         </p>
 
-        <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {/* Students Guided Input */}
           <div>
             <label
@@ -235,6 +252,31 @@ export default function SiteStatsAdminPage() {
             />
             <p className="mt-1.5 text-[11px] text-[#16324F]/50">
               Displays as &quot;{studentsNum.toLocaleString()}+&quot;
+            </p>
+          </div>
+
+          {/* Total Workshops Input */}
+          <div>
+            <label
+              htmlFor="totalWorkshops"
+              className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#16324F]/70"
+            >
+              Total Workshops
+            </label>
+            <input
+              id="totalWorkshops"
+              type="text"
+              inputMode="numeric"
+              required
+              value={form.totalWorkshops}
+              onChange={(e) =>
+                setForm({ ...form, totalWorkshops: e.target.value })
+              }
+              className="w-full rounded-lg border border-[#16324F]/20 bg-white px-3.5 py-2.5 text-base font-medium text-[#16324F] outline-none transition focus:border-[#C9A227] focus:ring-2 focus:ring-[#C9A227]/25"
+              placeholder="132"
+            />
+            <p className="mt-1.5 text-[11px] text-[#16324F]/50">
+              Displays as &quot;{workshopsNum.toLocaleString()}&quot;
             </p>
           </div>
 

@@ -14,6 +14,10 @@ export const siteStatsSchema = z.object({
     parseFlexibleNumber,
     z.number().int().nonnegative()
   ),
+  totalWorkshops: z.preprocess(
+    parseFlexibleNumber,
+    z.number().int().nonnegative()
+  ),
   provincesReached: z.preprocess(
     parseFlexibleNumber,
     z.number().int().nonnegative()

@@ -188,12 +188,14 @@ function ElapsedTime() {
 
 export interface HeroStats {
   studentsGuided: number;
+  totalWorkshops: number;
   provincesReached: number;
   volunteers: number;
 }
 
 const DEFAULT_HERO_STATS: HeroStats = {
   studentsGuided: 11500,
+  totalWorkshops: 132,
   provincesReached: 6,
   volunteers: 120,
 };
@@ -222,6 +224,7 @@ export function Hero({ initialStats }: { initialStats?: HeroStats } = {}) {
           if (!ignore && data && typeof data.studentsGuided === "number") {
             setStats({
               studentsGuided: data.studentsGuided,
+              totalWorkshops: data.totalWorkshops ?? DEFAULT_HERO_STATS.totalWorkshops,
               provincesReached: data.provincesReached,
               volunteers: data.volunteers,
             });
@@ -396,7 +399,7 @@ export function Hero({ initialStats }: { initialStats?: HeroStats } = {}) {
             delay: 1.75,
             ease: [0.22, 1, 0.36, 1],
           }}
-          className="mt-16 grid w-full max-w-3xl grid-cols-2 gap-y-8 sm:grid-cols-4 sm:gap-y-0"
+          className="mt-16 grid w-full max-w-4xl grid-cols-2 gap-y-8 sm:grid-cols-5 sm:gap-y-0"
         >
           {/* Students */}
           <div className="flex flex-col items-center px-4 sm:border-r sm:border-[#16324F]/10">
@@ -405,6 +408,16 @@ export function Hero({ initialStats }: { initialStats?: HeroStats } = {}) {
             </div>
             <p className="mt-2 text-[10px] font-medium uppercase tracking-[0.2em] text-[#16324F]/50 sm:text-[11px]">
               Students Guided
+            </p>
+          </div>
+
+          {/* Total Workshops */}
+          <div className="flex flex-col items-center px-4 sm:border-r sm:border-[#16324F]/10">
+            <div className="font-serif text-3xl font-medium tracking-tight text-[#16324F] sm:text-4xl">
+              <AnimatedCounter value={stats.totalWorkshops} />
+            </div>
+            <p className="mt-2 text-[10px] font-medium uppercase tracking-[0.2em] text-[#16324F]/50 sm:text-[11px]">
+              Total Workshops
             </p>
           </div>
 

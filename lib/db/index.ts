@@ -187,11 +187,12 @@ async function initializeDatabase() {
       )
       `,
 
-      // Hero / Site statistics (Students Guided, Provinces Reached, Volunteers)
+      // Hero / Site statistics (Students Guided, Total Workshops, Provinces Reached, Volunteers)
       `
       CREATE TABLE IF NOT EXISTS site_stats (
         id INTEGER PRIMARY KEY,
         students_guided INTEGER NOT NULL DEFAULT 11500,
+        total_workshops INTEGER NOT NULL DEFAULT 132,
         provinces_reached INTEGER NOT NULL DEFAULT 6,
         volunteers INTEGER NOT NULL DEFAULT 120,
         updated_at INTEGER NOT NULL DEFAULT 0
@@ -206,8 +207,8 @@ async function initializeDatabase() {
     const statsCount = Number(statsCheck.rows[0]?.count ?? statsCheck.rows[0]?.[0] ?? 0);
     if (statsCount === 0) {
       await db.execute({
-        sql: "INSERT INTO site_stats (id, students_guided, provinces_reached, volunteers, updated_at) VALUES (1, ?, ?, ?, ?)",
-        args: [11500, 6, 120, Date.now()],
+        sql: "INSERT INTO site_stats (id, students_guided, total_workshops, provinces_reached, volunteers, updated_at) VALUES (1, ?, ?, ?, ?, ?)",
+        args: [11500, 132, 6, 120, Date.now()],
       });
     }
   } catch {
@@ -338,13 +339,14 @@ export async function migrateSiteStatsTable() {
         CREATE TABLE IF NOT EXISTS site_stats (
           id INTEGER PRIMARY KEY,
           students_guided INTEGER NOT NULL DEFAULT 11500,
+          total_workshops INTEGER NOT NULL DEFAULT 132,
           provinces_reached INTEGER NOT NULL DEFAULT 6,
           volunteers INTEGER NOT NULL DEFAULT 120,
           updated_at INTEGER NOT NULL DEFAULT 0
         )
       `);
       await db.execute({
-        sql: "INSERT OR IGNORE INTO site_stats (id, students_guided, provinces_reached, volunteers, updated_at) VALUES (1, 11500, 6, 120, ?)",
+        sql: "INSERT OR IGNORE INTO site_stats (id, students_guided, total_workshops, provinces_reached, volunteers, updated_at) VALUES (1, 11500, 132, 6, 120, ?)",
         args: [Date.now()],
       });
       return;
@@ -357,19 +359,23 @@ export async function migrateSiteStatsTable() {
         CREATE TABLE site_stats (
           id INTEGER PRIMARY KEY,
           students_guided INTEGER NOT NULL DEFAULT 11500,
+          total_workshops INTEGER NOT NULL DEFAULT 132,
           provinces_reached INTEGER NOT NULL DEFAULT 6,
           volunteers INTEGER NOT NULL DEFAULT 120,
           updated_at INTEGER NOT NULL DEFAULT 0
         )
       `);
       await db.execute({
-        sql: "INSERT INTO site_stats (id, students_guided, provinces_reached, volunteers, updated_at) VALUES (1, 11500, 6, 120, ?)",
+        sql: "INSERT INTO site_stats (id, students_guided, total_workshops, provinces_reached, volunteers, updated_at) VALUES (1, 11500, 132, 6, 120, ?)",
         args: [Date.now()],
       });
       return;
     }
 
     // Ensure all required columns exist
+    if (!existingCols.has("total_workshops")) {
+      await db.execute("ALTER TABLE site_stats ADD COLUMN total_workshops INTEGER NOT NULL DEFAULT 132");
+    }
     if (!existingCols.has("provinces_reached")) {
       await db.execute("ALTER TABLE site_stats ADD COLUMN provinces_reached INTEGER NOT NULL DEFAULT 6");
     }
@@ -385,7 +391,7 @@ export async function migrateSiteStatsTable() {
     const count = Number(rowCheck.rows[0]?.count ?? (rowCheck.rows[0] as unknown[])?.[0] ?? 0);
     if (count === 0) {
       await db.execute({
-        sql: "INSERT OR IGNORE INTO site_stats (id, students_guided, provinces_reached, volunteers, updated_at) VALUES (1, 11500, 6, 120, ?)",
+        sql: "INSERT OR IGNORE INTO site_stats (id, students_guided, total_workshops, provinces_reached, volunteers, updated_at) VALUES (1, 11500, 132, 6, 120, ?)",
         args: [Date.now()],
       });
     }
