@@ -57,7 +57,7 @@ export default async function Home() {
           </div>
         </div>
       </section>
-
+      <br /> <br />
       <section id="news" className="bg-[#ddddd6] px-6 pb-6 pt-2">
         <div className="mx-auto max-w-5xl rounded-2xl border border-[#16324F]/10 bg-white/50 px-4 py-3 backdrop-blur-sm sm:px-6">
           <p className="mb-3 text-[10px] font-medium uppercase tracking-[0.28em] text-[#C9A227]">
